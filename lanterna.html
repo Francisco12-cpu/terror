@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LANTERNA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --red: #ff1e1e;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  html, body {
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: 'Oswald', sans-serif;
+    touch-action: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    background: #000;
+    overflow: hidden;
+  }
+
+  /* ===================== CENA DA LANTERNA ===================== */
+  #cena-wrap {
+    position: absolute; inset: 0;
+    display: none;
+  }
+  #cena-wrap.ativo { display: block; }
+
+  /* Imagem de fundo, recortada por uma máscara radial que segue o toque */
+  .camada-imagem {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.08s;
+    /* a máscara é atualizada via JS (posição) mas o formato do gradiente fica fixo aqui */
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-image: radial-gradient(circle 90px at 50% 50%,
+      #000 0%, #000 35%, rgba(0,0,0,0.65) 55%, rgba(0,0,0,0.15) 75%, transparent 100%);
+    mask-image: radial-gradient(circle 90px at 50% 50%,
+      #000 0%, #000 35%, rgba(0,0,0,0.65) 55%, rgba(0,0,0,0.15) 75%, transparent 100%);
+  }
+  .camada-imagem.visivel { opacity: 1; }
+
+  /* Leve halo de brilho quente por cima, reforçando a sensação de luz de lanterna real */
+  #halo-luz {
+    position: absolute;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle,
+      rgba(255,235,180,0.18) 0%, rgba(255,200,120,0.08) 40%, transparent 70%);
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+    z-index: 3;
+  }
+
+  /* Vinheta extra escurecendo bordas da tela */
+  #vinheta-lanterna {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%);
+  }
+
+  .noise {
+    position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    opacity: 0.1; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Mini-grito: flash de glitch rápido na troca pra imagem do monstro */
+  #flash-grito {
+    position: fixed; inset: 0; z-index: 50;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #flash-grito.ativo { animation: flash-grito-anim 0.25s ease-out; }
+  @keyframes flash-grito-anim {
+    0% { opacity: 0; } 15% { opacity: 0.9; } 100% { opacity: 0; }
+  }
+
+  /* Zona de arraste (tela toda) */
+  #zona-arraste {
+    position: absolute; inset: 0; z-index: 10;
+  }
+
+  /* Botão sempre visível de "sair da lanterna" */
+  #btn-sair-lanterna {
+    position: absolute; bottom: 5vh; left: 50%; transform: translateX(-50%);
+    z-index: 20;
+    font-family: 'Share Tech Mono', monospace;
+    background: rgba(0,0,0,0.5); border: 2px solid var(--red); color: var(--red);
+    padding: 0.85rem 1.8rem; font-size: clamp(0.85rem, 2vw, 1rem);
+    letter-spacing: 2px; border-radius: 2px;
+    text-shadow: 0 0 8px rgba(255,30,30,0.5);
+  }
+  #btn-sair-lanterna:active { background: var(--red); color: #000; }
+
+  /* Blackout ao sair da lanterna */
+  #blackout-lanterna {
+    position: fixed; inset: 0; z-index: 60;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  #blackout-lanterna.ativo { opacity: 1; }
+
+  /* ===================== TELAS DE ESTADO ===================== */
+  .tela {
+    position: absolute; inset: 0; z-index: 30;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 5vh 6vw; gap: 2vh;
+    background: #000;
+  }
+  .tela.ativa { display: flex; }
+
+  .titulo {
+    font-size: clamp(1.8rem, 6vw, 3.2rem); font-weight: 700; font-style: italic;
+    color: var(--red); text-decoration: underline; text-underline-offset: 8px;
+    text-shadow: 0 0 18px rgba(255,30,30,0.7); line-height: 1.1;
+  }
+  .corpo-fino {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(0.85rem, 2vw, 1.1rem); font-weight: 400; color: #ccc;
+    max-width: 46ch; line-height: 1.6; letter-spacing: 0.5px;
+  }
+  .btn {
+    font-family: 'Share Tech Mono', monospace;
+    background: transparent; border: 2px solid var(--red); color: var(--red);
+    padding: 0.9rem 2.2rem; font-size: clamp(0.9rem, 2vw, 1.1rem);
+    letter-spacing: 2px; cursor: pointer; border-radius: 2px;
+    text-shadow: 0 0 8px rgba(255,30,30,0.5);
+  }
+  .btn:active { background: var(--red); color: #000; }
+
+  #status-audio {
+    position: fixed; top: 10px; right: 10px; z-index: 200;
+    font-family: 'Share Tech Mono', monospace; font-size: 0.7rem;
+    color: rgba(255,255,255,0.35); letter-spacing: 1px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- ===== TELA INICIAL ===== -->
+  <div class="tela ativa" id="tela-intro">
+    <div class="titulo">LANTERNA</div>
+    <div class="corpo-fino">
+      Arraste o dedo pela tela para mover a luz.<br>
+      Explore a floresta.<br>
+      Se algo aparecer na sua frente, toque em "SAIR DA LANTERNA" imediatamente.
+    </div>
+    <button class="btn" id="btn-iniciar">TOQUE PARA COMEÇAR</button>
+  </div>
+
+  <!-- ===== TELA DE FIM (sucesso) ===== -->
+  <div class="tela" id="tela-fim">
+    <div class="titulo" style="text-decoration:none;">ESCURIDÃO</div>
+    <div class="corpo-fino">Você desligou a lanterna a tempo.</div>
+    <button class="btn" id="btn-jogar-de-novo">JOGAR DE NOVO</button>
+  </div>
+
+  <!-- ===== CENA DA LANTERNA ===== -->
+  <div id="cena-wrap">
+    <img class="camada-imagem visivel" id="imagem-floresta" src="2.webp" alt="">
+    <img class="camada-imagem" id="imagem-monstro" src="3.png" alt="">
+    <div id="halo-luz"></div>
+    <div id="vinheta-lanterna"></div>
+    <div class="noise"></div>
+  </div>
+
+  <div id="flash-grito"></div>
+  <div id="zona-arraste"></div>
+  <button id="btn-sair-lanterna">SAIR DA LANTERNA</button>
+  <div id="blackout-lanterna"></div>
+
+  <div id="status-audio">TOQUE PARA ATIVAR SOM</div>
+</div>
+
+<script>
+/* ========================================================================
+   ÁUDIO — ambiente de floresta + mini-grito, tudo sintetizado
+   ======================================================================== */
+let actx = null;
+let masterGain = null;
+let audioAtivo = false;
+let ventoNode = null, ventoGain = null;
+
+function iniciarAudio() {
+  if (audioAtivo) return;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = actx.createGain();
+  masterGain.gain.value = 0.6;
+
+  const limiter = actx.createDynamicsCompressor();
+  limiter.threshold.value = -10;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 14;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.2;
+
+  masterGain.connect(limiter);
+  limiter.connect(actx.destination);
+
+  audioAtivo = true;
+  document.getElementById('status-audio').style.display = 'none';
+  iniciarAmbienteFloresta();
+}
+
+// Ruído de vento/floresta contínuo e baixo
+function iniciarAmbienteFloresta() {
+  const bufferSize = 2 * actx.sampleRate;
+  const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let lastOut = 0;
+  for (let i = 0; i < bufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    lastOut = (lastOut + 0.02 * white) / 1.02;
+    data[i] = lastOut * 3.2;
+  }
+  const src = actx.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+
+  const bandpass = actx.createBiquadFilter();
+  bandpass.type = 'bandpass';
+  bandpass.frequency.value = 500;
+  bandpass.Q.value = 0.6;
+
+  ventoGain = actx.createGain();
+  ventoGain.gain.value = 0.08;
+
+  src.connect(bandpass);
+  bandpass.connect(ventoGain);
+  ventoGain.connect(masterGain);
+  src.start();
+  ventoNode = src;
+}
+
+// Mini-grito sintetizado — curto e agudo, tipo susto rápido
+function tocarMiniGrito() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+  const dur = 0.4;
+
+  const osc = actx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(500, t);
+  osc.frequency.exponentialRampToValueAtTime(1100, t + 0.08);
+  osc.frequency.exponentialRampToValueAtTime(300, t + dur);
+
+  const distortion = actx.createWaveShaper();
+  const curve = new Float32Array(44100);
+  for (let i = 0; i < 44100; i++) {
+    const x = (i / 44100) * 2 - 1;
+    curve[i] = Math.tanh(x * 4);
+  }
+  distortion.curve = curve;
+
+  const gain = actx.createGain();
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.exponentialRampToValueAtTime(0.4, t + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+  osc.connect(distortion);
+  distortion.connect(gain);
+  gain.connect(masterGain);
+  osc.start(t); osc.stop(t + dur);
+
+  // estática junto
+  const bufferSize = actx.sampleRate * 0.2;
+  const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+  const srcRuido = actx.createBufferSource();
+  srcRuido.buffer = buffer;
+  const g2 = actx.createGain();
+  g2.gain.setValueAtTime(0.25, t);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  srcRuido.connect(g2); g2.connect(masterGain);
+  srcRuido.start(t);
+}
+
+// Som de "desligar" a lanterna — clique seco + abafamento
+function tocarDesligar() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+  const osc = actx.createOscillator();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(150, t);
+  osc.frequency.exponentialRampToValueAtTime(40, t + 0.1);
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.3, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(t); osc.stop(t + 0.15);
+
+  if (ventoGain) {
+    ventoGain.gain.linearRampToValueAtTime(0, t + 0.4);
+  }
+}
+
+/* ========================================================================
+   LÓGICA DO JOGO
+   ======================================================================== */
+let jogoAtivo = false;
+let monstroApareceu = false;
+let posX = 0, posY = 0;
+let raioLuz = 90; // px, tamanho do círculo de luz
+
+function iniciarJogo() {
+  jogoAtivo = true;
+  monstroApareceu = false;
+
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById('cena-wrap').classList.add('ativo');
+  document.getElementById('blackout-lanterna').classList.remove('ativo');
+  document.getElementById('imagem-floresta').classList.add('visivel');
+  document.getElementById('imagem-monstro').classList.remove('visivel');
+  document.getElementById('zona-arraste').style.pointerEvents = 'auto';
+
+  posX = window.innerWidth / 2;
+  posY = window.innerHeight / 2;
+  atualizarPosicaoLuz();
+
+  if (ventoGain) ventoGain.gain.linearRampToValueAtTime(0.08, actx.currentTime + 0.3);
+
+  // agenda o momento em que o monstro aparece: entre 6 e 14 segundos depois de iniciar
+  const esperaMonstro = 6000 + Math.random() * 8000;
+  setTimeout(() => {
+    if (jogoAtivo) mostrarMonstro();
+  }, esperaMonstro);
+}
+
+function atualizarPosicaoLuz() {
+  const maskValue = `radial-gradient(circle ${raioLuz}px at ${posX}px ${posY}px,
+    #000 0%, #000 35%, rgba(0,0,0,0.65) 55%, rgba(0,0,0,0.15) 75%, transparent 100%)`;
+  const imgs = document.querySelectorAll('.camada-imagem');
+  imgs.forEach(img => {
+    img.style.webkitMaskImage = maskValue;
+    img.style.maskImage = maskValue;
+  });
+  const halo = document.getElementById('halo-luz');
+  halo.style.left = posX + 'px';
+  halo.style.top = posY + 'px';
+}
+
+function mostrarMonstro() {
+  monstroApareceu = true;
+  document.getElementById('imagem-monstro').classList.add('visivel');
+  document.getElementById('imagem-floresta').classList.remove('visivel');
+
+  const flash = document.getElementById('flash-grito');
+  flash.classList.remove('ativo');
+  void flash.offsetWidth;
+  flash.classList.add('ativo');
+  tocarMiniGrito();
+}
+
+function sairDaLanterna() {
+  if (!jogoAtivo) return;
+  jogoAtivo = false;
+  document.getElementById('zona-arraste').style.pointerEvents = 'none';
+  tocarDesligar();
+
+  const blackout = document.getElementById('blackout-lanterna');
+  blackout.classList.add('ativo');
+
+  setTimeout(() => {
+    document.getElementById('cena-wrap').classList.remove('ativo');
+    document.getElementById('tela-fim').classList.add('ativa');
+    blackout.classList.remove('ativo');
+  }, 900);
+}
+
+/* ========================================================================
+   CONTROLES
+   ======================================================================== */
+document.getElementById('btn-iniciar').addEventListener('click', (e) => {
+  e.stopPropagation();
+  iniciarAudio();
+  iniciarJogo();
+});
+document.getElementById('btn-jogar-de-novo').addEventListener('click', (e) => {
+  e.stopPropagation();
+  iniciarJogo();
+});
+document.getElementById('btn-sair-lanterna').addEventListener('click', (e) => {
+  e.stopPropagation();
+  sairDaLanterna();
+});
+
+const zonaArraste = document.getElementById('zona-arraste');
+let arrastando = false;
+
+function moverLuzPara(clientX, clientY) {
+  posX = clientX;
+  posY = clientY;
+  atualizarPosicaoLuz();
+}
+
+zonaArraste.addEventListener('pointerdown', (e) => {
+  arrastando = true;
+  moverLuzPara(e.clientX, e.clientY);
+});
+zonaArraste.addEventListener('pointermove', (e) => {
+  if (arrastando) moverLuzPara(e.clientX, e.clientY);
+});
+zonaArraste.addEventListener('pointerup', () => { arrastando = false; });
+zonaArraste.addEventListener('pointercancel', () => { arrastando = false; });
+zonaArraste.addEventListener('pointerleave', () => { arrastando = false; });
+</script>
+
+</body>
+</html>
