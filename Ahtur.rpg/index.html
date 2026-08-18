@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARQUIVO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --red: #ff1e1e;
+    --green: #4dff9a;
+    --bg: #0a0a0a;
+    --off-white: #e8e4de;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--off-white);
+  }
+
+  body {
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Textura de fundo: ruído + scanlines, igual aos jogos */
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    opacity: 0.12; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: noise-shift 0.5s steps(3) infinite;
+  }
+  @keyframes noise-shift {
+    0% { transform: translate(0,0); } 33% { transform: translate(-1%,1%); }
+    66% { transform: translate(1%,-1%); } 100% { transform: translate(0,0); }
+  }
+  .scanlines {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0 1px, transparent 1px 3px);
+    opacity: 0.4;
+  }
+
+  .pagina {
+    position: relative; z-index: 2;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 6vh 5vw 10vh;
+  }
+
+  /* Cabeçalho estilo etiqueta de fita */
+  header {
+    border-bottom: 2px solid var(--red);
+    padding-bottom: 2rem;
+    margin-bottom: 3rem;
+  }
+  .rotulo-topo {
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    color: rgba(232,228,222,0.5);
+    margin-bottom: 0.8rem;
+  }
+  h1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: clamp(2.2rem, 8vw, 3.6rem);
+    color: var(--red);
+    text-decoration: underline;
+    text-underline-offset: 10px;
+    text-shadow: 0 0 20px rgba(255,30,30,0.5);
+    letter-spacing: 1px;
+    line-height: 1.05;
+  }
+  .subtitulo {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: rgba(232,228,222,0.6);
+    max-width: 42ch;
+    line-height: 1.5;
+  }
+
+  /* Lista de fitas/jogos */
+  .lista-fitas {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .fita {
+    display: block;
+    position: relative;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid rgba(232,228,222,0.2);
+    background: rgba(255,255,255,0.02);
+    padding: 1.3rem 1.4rem;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .fita:hover, .fita:focus-visible {
+    border-color: var(--red);
+    background: rgba(255,30,30,0.06);
+    transform: translateX(4px);
+  }
+  .fita:active { transform: translateX(2px) scale(0.995); }
+
+  .fita-topo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .fita-codigo {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--green);
+    text-shadow: 0 0 6px rgba(77,255,154,0.4);
+    white-space: nowrap;
+  }
+  .fita-status {
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    color: rgba(232,228,222,0.4);
+    text-transform: uppercase;
+  }
+  .fita-titulo {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    color: var(--off-white);
+    letter-spacing: 0.5px;
+  }
+  .fita-desc {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    color: rgba(232,228,222,0.55);
+    line-height: 1.5;
+  }
+  .fita-seta {
+    position: absolute;
+    right: 1.4rem; top: 50%;
+    transform: translateY(-50%);
+    color: rgba(232,228,222,0.3);
+    font-size: 1.1rem;
+    transition: color 0.15s, transform 0.15s;
+  }
+  .fita:hover .fita-seta { color: var(--red); transform: translateY(-50%) translateX(3px); }
+
+  /* Placeholder para slots vazios (futuros jogos) */
+  .fita-vazia {
+    border: 1px dashed rgba(232,228,222,0.15);
+    background: transparent;
+    padding: 1.3rem 1.4rem;
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    color: rgba(232,228,222,0.25);
+    text-align: center;
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(232,228,222,0.15);
+    font-size: 0.72rem;
+    color: rgba(232,228,222,0.3);
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .noise { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="scanlines"></div>
+
+<div class="pagina">
+  <header>
+    <div class="rotulo-topo">CATÁLOGO — ACESSO RESTRITO</div>
+    <h1>ARQUIVO</h1>
+    <div class="subtitulo">Selecione um item para iniciar a reprodução.</div>
+  </header>
+
+  <div class="lista-fitas">
+
+    <a class="fita" href="purificacao-mental.html">
+      <div class="fita-topo">
+        <span class="fita-codigo">TF-01</span>
+        <span class="fita-status">Disponível</span>
+      </div>
+      <div class="fita-titulo">Purificação Mental</div>
+      <div class="fita-desc">Teste de sobrecarga perceptiva e condicionamento.</div>
+      <div class="fita-seta">▸</div>
+    </a>
+
+    <a class="fita" href="silencio.html">
+      <div class="fita-topo">
+        <span class="fita-codigo">TF-02</span>
+        <span class="fita-status">Disponível</span>
+      </div>
+      <div class="fita-titulo">Silêncio</div>
+      <div class="fita-desc">Corredor escuro. Ela está por perto. Use fones.</div>
+      <div class="fita-seta">▸</div>
+    </a>
+
+    <a class="fita" href="lanterna.html">
+      <div class="fita-topo">
+        <span class="fita-codigo">TF-03</span>
+        <span class="fita-status">Disponível</span>
+      </div>
+      <div class="fita-titulo">Lanterna</div>
+      <div class="fita-desc">A floresta esconde algo. Ilumine com cuidado.</div>
+      <div class="fita-seta">▸</div>
+    </a>
+
+    <div class="fita-vazia">PRÓXIMA FITA EM BREVE</div>
+
+  </div>
+
+  <footer>ARQUIVO — USO INTERNO</footer>
+</div>
+
+</body>
+</html>

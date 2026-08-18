@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PURIFICAÇÃO MENTAL</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --red: #ff1e1e;
+    --yellow: #ffe135;
+    --grid-line: rgba(255, 60, 90, 0.35);
+    --grid-line-blue: rgba(80, 120, 255, 0.5);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  html, body {
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: 'Oswald', sans-serif;
+    touch-action: manipulation;
+  }
+
+  #stage {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+
+  #frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #050505;
+    overflow: hidden;
+  }
+
+  /* ===== Fundos ===== */
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, #1a0e0e 0%, #000 70%);
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .bg-grid::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 60%;
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 60px);
+    transform: perspective(400px) rotateX(60deg);
+    transform-origin: bottom;
+    opacity: 0.7;
+  }
+  .bg-grid.blue { background: radial-gradient(ellipse at 50% 0%, #0a0a2a 0%, #000 70%); }
+  .bg-grid.blue::before {
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-line-blue) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(90deg, var(--grid-line-blue) 0 1px, transparent 1px 60px);
+  }
+  .bg-grid.red-solid { background: linear-gradient(180deg, #e00000 0%, #b80000 55%, #3a0000 100%); }
+  .bg-grid.red-solid::before { display:none; }
+  .bg-grid.black-flat { background: #000; }
+  .bg-grid.black-flat::before { display:none; }
+
+  .noise {
+    position: absolute; inset: 0; pointer-events: none;
+    opacity: 0.18; mix-blend-mode: overlay; z-index: 5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: noise-shift 0.4s steps(3) infinite;
+  }
+  @keyframes noise-shift {
+    0% { transform: translate(0,0); } 33% { transform: translate(-2%,1%); }
+    66% { transform: translate(2%,-1%); } 100% { transform: translate(0,0); }
+  }
+  .scanlines {
+    position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0 1px, transparent 1px 3px);
+    opacity: 0.5;
+  }
+
+  /* ===== Camada de conteúdo ===== */
+  .tela {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 5vh 6vw; gap: 2vh;
+    z-index: 10;
+  }
+  .tela.ativa { display: flex; }
+
+  .eyebrow {
+    font-size: clamp(0.9rem, 2vw, 1.3rem); letter-spacing: 3px; color: #fff;
+    text-shadow: 1.5px 0 0 #4dff9a, -1.5px 0 0 #b388ff, 0 0 8px rgba(255,255,255,0.4);
+    font-weight: 500;
+  }
+  .titulo {
+    font-size: clamp(1.6rem, 5vw, 3.6rem); font-weight: 700; font-style: italic;
+    color: var(--red); text-decoration: underline; text-underline-offset: 8px;
+    text-shadow: 0 0 18px rgba(255,30,30,0.7); line-height: 1.1;
+  }
+  .titulo.sem-italico { font-style: normal; }
+  .corpo {
+    font-size: clamp(1rem, 2.6vw, 1.8rem); font-weight: 600; color: #fff;
+    text-shadow: 1.5px 0 0 #4dff9a, -1.5px 0 0 #b388ff; line-height: 1.4; max-width: 42ch;
+  }
+  .corpo-fino {
+    font-size: clamp(0.9rem, 2.2vw, 1.3rem); font-weight: 400; color: #eee;
+    text-shadow: 1px 0 0 #4dff9a, -1px 0 0 #b388ff; max-width: 46ch; line-height: 1.5;
+  }
+
+  /* Botões */
+  .btn {
+    font-family: 'Share Tech Mono', monospace;
+    background: transparent; border: 2px solid #fff; color: #fff;
+    padding: 0.9rem 2.2rem; font-size: clamp(0.9rem, 2vw, 1.2rem);
+    letter-spacing: 2px; cursor: pointer; border-radius: 2px;
+    transition: all 0.15s;
+  }
+  .btn:active { background: #fff; color: #000; }
+  .btn.vermelho { border-color: var(--red); color: var(--red); text-shadow: 0 0 8px rgba(255,30,30,0.6); }
+  .btn.vermelho:active { background: var(--red); color: #000; }
+  .btn-row { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
+
+  /* Aviso vermelho */
+  .aviso .titulo-aviso {
+    font-family: 'Share Tech Mono', monospace; font-size: clamp(1.8rem, 6vw, 4rem);
+    font-weight: 700; letter-spacing: 4px; color: var(--yellow);
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+  }
+  .aviso .codigo, .aviso .subtitulo {
+    font-family: 'Share Tech Mono', monospace; font-size: clamp(0.9rem, 2.4vw, 1.4rem); color: #fff;
+  }
+  .aviso .corpo-aviso {
+    font-family: 'Share Tech Mono', monospace; font-size: clamp(0.8rem, 1.9vw, 1.1rem);
+    color: #ffe9e9; max-width: 50ch; line-height: 1.6;
+  }
+
+  /* Ponto de calibração */
+  .ponto-central {
+    width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px);
+    border-radius: 50%; background: var(--red);
+    box-shadow: 0 0 30px 10px rgba(255,30,30,0.7);
+    animation: pulso 1.4s ease-in-out infinite;
+  }
+  @keyframes pulso {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.7; }
+  }
+
+  .mascara-wrap { position: relative; width: clamp(140px, 20vw, 240px); }
+  #tela-bug .mascara-wrap { animation: tremor-bug 0.15s infinite; }
+  @keyframes tremor-bug {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3) contrast(1.2); }
+  }
+  .mascara-wrap svg { width: 100%; display:block; filter: drop-shadow(0 0 20px rgba(255,255,255,0.25)); }
+  .mascara-label {
+    position: absolute; top: 56%; left: 50%; transform: translate(-50%, -50%);
+    color: var(--red); font-weight: 700; font-size: clamp(0.9rem, 2.2vw, 1.4rem);
+    letter-spacing: 1px; text-shadow: 0 0 6px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.9);
+  }
+
+  /* Palavra grande (fase de intruso) */
+  .palavra-grande {
+    font-size: clamp(2.2rem, 8vw, 5rem); font-weight: 700; color: #fff;
+    text-shadow: 2px 0 0 #4dff9a, -2px 0 0 #b388ff, 0 0 30px rgba(255,255,255,0.3);
+    letter-spacing: 2px;
+    animation: aparecer-palavra 0.4s ease-out;
+  }
+  @keyframes aparecer-palavra {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .lista-palavras-vistas {
+    display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center;
+    font-family: 'Share Tech Mono', monospace; font-size: clamp(0.8rem, 1.6vw, 1rem);
+    color: rgba(255,255,255,0.4); max-width: 60ch;
+  }
+  .lista-palavras-vistas span.marcada { color: rgba(255,255,255,0.9); }
+
+  .timer-barra {
+    width: min(80vw, 500px); height: 6px; background: rgba(255,255,255,0.15);
+    border-radius: 3px; overflow: hidden;
+  }
+  .timer-barra .preench { height: 100%; background: var(--red); box-shadow: 0 0 10px var(--red); transition: width 0.1s linear; }
+  .timer-numero {
+    font-family: 'Share Tech Mono', monospace; font-size: clamp(1.5rem, 4vw, 2.4rem);
+    color: var(--yellow); font-weight: 700;
+  }
+
+  /* Pergunta V/F */
+  .pergunta-texto {
+    font-size: clamp(1.2rem, 3.4vw, 2.1rem); font-weight: 600; color: #fff;
+    text-shadow: 1.5px 0 0 #4dff9a, -1.5px 0 0 #b388ff; max-width: 44ch; line-height: 1.35;
+  }
+  .resposta-revelada {
+    font-family: 'Share Tech Mono', monospace; font-size: clamp(1rem, 2.4vw, 1.5rem);
+    color: var(--yellow); font-weight: 700; letter-spacing: 2px;
+  }
+  .explicacao-texto {
+    font-size: clamp(0.85rem, 2vw, 1.15rem); color: #ddd; max-width: 46ch; line-height: 1.5;
+  }
+
+  /* Clímax caótico final */
+  #tela-climax { position: absolute; overflow: hidden; }
+  #tela-climax.ativa { display: block; }
+  #climax-camada-palavras {
+    position: absolute; inset: 0; z-index: 2;
+  }
+  #climax-camada-palavras span {
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace; font-weight: 700;
+    font-size: clamp(0.9rem, 2.8vw, 1.6rem); color: rgba(255,255,255,0.55);
+    text-shadow: 2px 0 #ff0033, -2px 0 #00eaff;
+    white-space: nowrap;
+  }
+  #climax-camada-mascaras {
+    position: absolute; inset: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #climax-camada-mascaras svg { position: absolute; width: clamp(140px, 24vw, 260px); opacity: 0.35; }
+  #climax-palavra-pulsante {
+    text-decoration: none; text-shadow: 0 0 30px #fff;
+  }
+  #tela-climax.piscar-vermelho { animation: climax-flash-red 0.1s infinite; }
+  #tela-climax.piscar-preto { animation: climax-flash-black 0.08s infinite; }
+  @keyframes climax-flash-red {
+    0%, 100% { background: #000; } 50% { background: #c40000; }
+  }
+  @keyframes climax-flash-black {
+    0%, 100% { background: #000; } 50% { background: #1a1a1a; }
+  }
+  #climax-palavra-pulsante.pulsar-rapido { animation: pulsar-palavra-rapido 0.12s infinite; }
+  @keyframes pulsar-palavra-rapido {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.18); opacity: 0.6; }
+  }
+
+  #tela-blackout { background: #000 !important; }
+
+  /* Glitch de aviso subliminar (pisca rápido) */
+  #glitch-aviso {
+    position: fixed; inset: 0; z-index: 90;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.85);
+    pointer-events: none;
+  }
+  #glitch-aviso.mostrar { display: flex; }
+  #glitch-aviso span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(1.2rem, 4vw, 2.4rem); font-weight: 700;
+    color: #ff2020; letter-spacing: 2px; text-align: center; padding: 0 4vw;
+    text-shadow: 3px 0 #00eaff, -3px 0 #ff00c8;
+  }
+
+  /* Tela vermelha tomada: "teste corrompido" — jump scare de aviso */
+  #tela-corrompida {
+    position: fixed; inset: 0; z-index: 92;
+    display: none; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #d40000 0%, #7a0000 70%, #2a0000 100%);
+    pointer-events: none;
+  }
+  #tela-corrompida.mostrar { display: flex; animation: tremor-corrompida 0.08s infinite; }
+  @keyframes tremor-corrompida {
+    0%, 100% { filter: brightness(1) contrast(1); }
+    50% { filter: brightness(1.25) contrast(1.3); }
+  }
+  #tela-corrompida-conteudo { text-align: center; padding: 0 6vw; }
+  #corrompida-titulo {
+    font-family: 'Share Tech Mono', monospace; font-weight: 700;
+    font-size: clamp(1.4rem, 5.5vw, 3rem); color: #fff;
+    text-shadow: 3px 0 #000, -3px 0 #000, 0 0 24px rgba(0,0,0,0.8);
+    letter-spacing: 2px; margin-bottom: 1.2vh;
+  }
+  #corrompida-sub {
+    font-family: 'Share Tech Mono', monospace; font-weight: 500;
+    font-size: clamp(0.9rem, 3vw, 1.5rem); color: #ffdede;
+    letter-spacing: 3px;
+  }
+
+  /* Camada de glitch/grito RGB (overlay caótico) */
+  #glitch-rgb {
+    position: fixed; inset: 0; z-index: 95;
+    display: none;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  #glitch-rgb.ativo { display: block; animation: glitch-rgb-flash 0.15s steps(2) infinite; }
+  #glitch-rgb::before, #glitch-rgb::after {
+    content: ''; position: absolute; inset: 0;
+  }
+  #glitch-rgb::before {
+    background: repeating-linear-gradient(0deg, rgba(255,0,60,0.5) 0 2px, transparent 2px 6px);
+    mix-blend-mode: screen;
+    animation: glitch-shift-a 0.12s steps(2) infinite;
+  }
+  #glitch-rgb::after {
+    background: repeating-linear-gradient(0deg, rgba(0,200,255,0.4) 0 2px, transparent 2px 8px);
+    mix-blend-mode: screen;
+    animation: glitch-shift-b 0.1s steps(2) infinite;
+  }
+  @keyframes glitch-rgb-flash { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+  @keyframes glitch-shift-a { 0% { transform: translateX(0); } 50% { transform: translateX(8px); } 100% { transform: translateX(-6px); } }
+  @keyframes glitch-shift-b { 0% { transform: translateX(0); } 50% { transform: translateX(-10px); } 100% { transform: translateX(4px); } }
+
+  /* Flash psicodélico (fase calibração) */
+  #flash-psico {
+    position: fixed; inset: 0; z-index: 80;
+    display: none; pointer-events: none;
+  }
+  #flash-psico.ativo { display: block; }
+
+  #texto-flash {
+    position: fixed; inset: 0; z-index: 85;
+    display: none; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  #texto-flash.mostrar { display: flex; }
+  #texto-flash span {
+    font-family: 'Share Tech Mono', monospace; font-weight: 700;
+    font-size: clamp(2rem, 8vw, 5rem); color: #fff;
+    text-shadow: 0 0 20px #fff, 3px 0 #ff0033, -3px 0 #00eaff;
+    letter-spacing: 3px;
+  }
+
+  /* Controles inferiores (avançar manual do facilitador) */
+  #controle-oculto {
+    position: fixed; bottom: 0; left: 0; width: 60px; height: 60px;
+    z-index: 200; opacity: 0;
+  }
+
+  #status-audio {
+    position: fixed; top: 10px; right: 10px; z-index: 200;
+    font-family: 'Share Tech Mono', monospace; font-size: 0.7rem;
+    color: rgba(255,255,255,0.35); letter-spacing: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .noise { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="frame">
+    <div class="bg-grid" id="fundo"></div>
+    <div class="noise"></div>
+    <div class="scanlines"></div>
+
+    <!-- ===================== TELA 0: INTRO ===================== -->
+    <div class="tela ativa" id="tela-intro" data-fundo="preto">
+      <div class="titulo sem-italico" style="text-decoration:none; letter-spacing:3px;">PURIFICAÇÃO MENTAL</div>
+      <div class="corpo-fino">Toque no botão abaixo para iniciar.</div>
+      <button class="btn vermelho" id="btn-iniciar-intro">INICIAR</button>
+    </div>
+
+    <!-- ===================== TELA 1: CALIBRAÇÃO (ponto) ===================== -->
+    <div class="tela" id="tela-calibracao" data-fundo="preto">
+      <div class="eyebrow">CALIBRAÇÃO NEURAL</div>
+      <div class="ponto-central" id="ponto-calibracao"></div>
+      <div class="corpo-fino">Olhe fixamente para o ponto.</div>
+      <button class="btn vermelho" id="btn-iniciar-calibracao">INICIAR CALIBRAÇÃO</button>
+    </div>
+
+    <!-- ===================== TELA 2: DIGITALIZAÇÃO CONCLUÍDA ===================== -->
+    <div class="tela" id="tela-digitalizacao" data-fundo="preto">
+      <div class="titulo sem-italico">DIGITALIZAÇÃO MENTAL</div>
+      <div class="corpo">CONCLUÍDA</div>
+      <div class="corpo-fino" style="margin-top:1vh; opacity:0.7;">Próximo nível…</div>
+    </div>
+
+    <!-- ===================== TELA 2b: RECONHECIMENTO RELÂMPAGO (máscaras) ===================== -->
+    <div class="tela" id="tela-reconhecimento" data-fundo="preto">
+      <div class="eyebrow">IDENTIFIQUE A EXPRESSÃO</div>
+      <div class="mascara-wrap" id="mascara-relampago-wrap">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" id="mascara-relampago-svg">
+          <defs>
+            <linearGradient id="faceShadeR" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#d8d4ce"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="100" cy="130" rx="82" ry="118" fill="url(#faceShadeR)" stroke="#000" stroke-width="1.5"/>
+          <path id="mascara-r-sobrancelha-e" d="M42 108 Q66 92 88 102" stroke="#6b4c4c" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path id="mascara-r-sobrancelha-d" d="M112 102 Q134 92 158 108" stroke="#6b4c4c" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="65" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <ellipse cx="135" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <path id="mascara-r-nariz" d="M97 132 Q102 150 92 160" stroke="#a89890" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path id="mascara-r-boca" d="M55 192 Q100 226 145 192" stroke="#b8720a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="mascara-label" id="mascara-relampago-label">FELIZ</div>
+      </div>
+    </div>
+
+    <!-- ===================== TELA 3: INTRO FASE PALAVRAS ===================== -->
+    <div class="tela" id="tela-intro-palavras" data-fundo="preto">
+      <div class="eyebrow" id="rotulo-fase-palavras">FASE 1</div>
+      <div class="titulo sem-italico">TESTE DE ADAPTAÇÃO</div>
+      <div class="corpo-fino" id="texto-intro-rodada">Encontre a palavra que não pertence ao grupo.</div>
+      <button class="btn vermelho" id="btn-iniciar-rodada">INICIAR</button>
+    </div>
+
+    <!-- ===================== TELA 4: RODADA DE PALAVRAS (jogo) ===================== -->
+    <div class="tela" id="tela-jogo-palavras" data-fundo="preto">
+      <div class="eyebrow" id="rotulo-rodada-jogo">GRUPO 1</div>
+      <div class="palavra-grande" id="palavra-atual"></div>
+      <div class="lista-palavras-vistas" id="lista-vistas"></div>
+      <div class="timer-barra"><div class="preench" id="timer-preench" style="width:100%;"></div></div>
+    </div>
+
+    <!-- ===================== TELA 5: FIM DE RODADA ===================== -->
+    <div class="tela" id="tela-fim-rodada" data-fundo="preto">
+      <div class="titulo sem-italico" style="text-decoration:none;">PARABÉNS</div>
+      <div class="corpo-fino" id="texto-fim-rodada">Você concluiu esta etapa.</div>
+      <button class="btn vermelho" id="btn-proxima-rodada">CONTINUAR</button>
+    </div>
+
+    <!-- ===================== TELA 6: BUG / MÁSCARAS SOBREPOSTAS ===================== -->
+    <div class="tela" id="tela-bug" data-fundo="preto">
+      <div class="mascara-wrap" style="position:absolute; opacity:0.9; transform:translate(-18px,-6px) rotate(-4deg);" id="mascara-bug-1">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="130" rx="82" ry="118" fill="#eae6e0" stroke="#000" stroke-width="1.5"/>
+          <ellipse cx="65" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <ellipse cx="135" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <ellipse cx="100" cy="212" rx="30" ry="26" fill="#0a0a0a"/>
+        </svg>
+      </div>
+      <div class="mascara-wrap" style="position:absolute; opacity:0.55; transform:translate(24px,10px) rotate(7deg);" id="mascara-bug-2">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="130" rx="82" ry="118" fill="#d8d4ce" stroke="#000" stroke-width="1.5"/>
+          <ellipse cx="65" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <ellipse cx="135" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <ellipse cx="100" cy="212" rx="30" ry="26" fill="#0a0a0a"/>
+        </svg>
+      </div>
+      <div class="mascara-wrap" style="position:absolute; opacity:0.4; filter:hue-rotate(200deg); transform:translate(-8px,20px) rotate(-10deg) scale(1.05);" id="mascara-bug-3">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="130" rx="82" ry="118" fill="#eae6e0" stroke="#000" stroke-width="1.5"/>
+          <ellipse cx="65" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <ellipse cx="135" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+          <ellipse cx="100" cy="212" rx="30" ry="26" fill="#0a0a0a"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ===================== TELA 7: ANÁLISE COMPLETA / INTRO QUESTIONÁRIO ===================== -->
+    <div class="tela" id="tela-intro-questionario" data-fundo="preto">
+      <div class="titulo sem-italico">ANÁLISE COMPLETA</div>
+      <div class="corpo-fino">Questionário de Verdadeiro ou Falso.</div>
+      <button class="btn vermelho" id="btn-iniciar-questionario">INICIAR</button>
+    </div>
+
+    <!-- ===================== TELA 8: PERGUNTA V/F ===================== -->
+    <div class="tela" id="tela-pergunta" data-fundo="preto">
+      <div class="eyebrow" id="rotulo-pergunta">PERGUNTA 1 / 4</div>
+      <div class="pergunta-texto" id="texto-pergunta"></div>
+      <div class="btn-row" id="botoes-vf">
+        <button class="btn" data-resp="V">VERDADEIRO</button>
+        <button class="btn" data-resp="F">FALSO</button>
+      </div>
+      <div class="resposta-revelada" id="resposta-revelada" style="display:none;"></div>
+      <div class="explicacao-texto" id="explicacao-pergunta" style="display:none;"></div>
+      <button class="btn vermelho" id="btn-proxima-pergunta" style="display:none;">CONTINUAR</button>
+    </div>
+
+    <!-- ===================== TELA 9: FINAL ===================== -->
+    <div class="tela" id="tela-final" data-fundo="preto">
+      <div class="titulo sem-italico" id="texto-final-principal">AQUELE QUE NUNCA MENTIU</div>
+      <div class="corpo-fino" id="texto-final-sub" style="opacity:0.6;">ontem. ontem. ontem.</div>
+    </div>
+
+    <!-- ===================== TELA 10: CLÍMAX CAÓTICO ===================== -->
+    <div class="tela" id="tela-climax" data-fundo="pretoChapado">
+      <div id="climax-camada-palavras"></div>
+      <div id="climax-camada-mascaras"></div>
+      <div class="titulo sem-italico" id="climax-palavra-pulsante" style="position:relative; z-index:5;">AQUELE QUE NUNCA MENTIU</div>
+    </div>
+
+    <!-- ===================== TELA 11: BLACKOUT FINAL (fim absoluto) ===================== -->
+    <div class="tela" id="tela-blackout" data-fundo="pretoChapado"></div>
+
+  </div>
+
+  <!-- Overlay de aviso subliminar rápido -->
+  <div id="glitch-aviso"><span id="glitch-aviso-texto"></span></div>
+
+  <!-- Overlay de tela vermelha tomada: "teste corrompido" -->
+  <div id="tela-corrompida">
+    <div id="tela-corrompida-conteudo">
+      <div id="corrompida-titulo">ESTE TESTE FOI ALTERADO</div>
+      <div id="corrompida-sub">NÃO É O TESTE ORIGINAL</div>
+    </div>
+  </div>
+
+  <!-- Overlay de glitch RGB tipo "grito" -->
+  <div id="glitch-rgb"></div>
+
+  <!-- Overlay de flash psicodélico -->
+  <canvas id="flash-psico"></canvas>
+  <div id="texto-flash"><span id="texto-flash-conteudo"></span></div>
+
+  <div id="status-audio">TOQUE PARA ATIVAR SOM</div>
+
+  <!-- Zona invisível no canto: facilitador pode forçar avanço com toque longo -->
+  <div id="controle-oculto" title="avançar (facilitador)"></div>
+</div>
+
+<script>
+/* ========================================================================
+   ÁUDIO — Web Audio API, tudo sintetizado, sem arquivos externos
+   ======================================================================== */
+let actx = null;
+let masterGain = null;
+let ruidoFundoNode = null;
+let ruidoFundoGain = null;
+let audioAtivo = false;
+
+function iniciarAudio() {
+  if (audioAtivo) return;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = actx.createGain();
+  masterGain.gain.value = 0.55;
+
+  // Limiter/compressor pra evitar estouro quando vários sons tocam juntos
+  const limiter = actx.createDynamicsCompressor();
+  limiter.threshold.value = -12;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 14;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.15;
+
+  masterGain.connect(limiter);
+  limiter.connect(actx.destination);
+  audioAtivo = true;
+  document.getElementById('status-audio').style.display = 'none';
+  iniciarRuidoFundo();
+}
+
+// Ruído de fundo contínuo tipo "infernal abafado" — ruído marrom filtrado + drone grave
+function iniciarRuidoFundo() {
+  const bufferSize = 2 * actx.sampleRate;
+  const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let lastOut = 0;
+  for (let i = 0; i < bufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    lastOut = (lastOut + 0.02 * white) / 1.02;
+    data[i] = lastOut * 3.5;
+  }
+  const noiseSrc = actx.createBufferSource();
+  noiseSrc.buffer = buffer;
+  noiseSrc.loop = true;
+
+  const lowpass = actx.createBiquadFilter();
+  lowpass.type = 'lowpass';
+  lowpass.frequency.value = 220;
+
+  ruidoFundoGain = actx.createGain();
+  ruidoFundoGain.gain.value = 0.06;
+
+  noiseSrc.connect(lowpass);
+  lowpass.connect(ruidoFundoGain);
+  ruidoFundoGain.connect(masterGain);
+  noiseSrc.start();
+  ruidoFundoNode = noiseSrc;
+
+  // drone grave por baixo, tipo zumbido infernal
+  const drone = actx.createOscillator();
+  drone.type = 'sawtooth';
+  drone.frequency.value = 48;
+  const droneGain = actx.createGain();
+  droneGain.gain.value = 0.035;
+  const droneLFO = actx.createOscillator();
+  droneLFO.frequency.value = 0.15;
+  const droneLFOGain = actx.createGain();
+  droneLFOGain.gain.value = 0.015;
+  droneLFO.connect(droneLFOGain);
+  droneLFOGain.connect(droneGain.gain);
+  drone.connect(droneGain);
+  droneGain.connect(masterGain);
+  drone.start();
+  droneLFO.start();
+}
+
+function setIntensidadeFundo(nivel) {
+  // nivel 0..1 — usado pra aumentar tensão em momentos-chave
+  if (!ruidoFundoGain) return;
+  ruidoFundoGain.gain.linearRampToValueAtTime(0.06 + nivel * 0.08, actx.currentTime + 0.6);
+}
+
+// Som "TAC" metálico forte — toda vez que aparece texto/tela nova
+function tocarTac() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+
+  const osc = actx.createOscillator();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(180, t);
+  osc.frequency.exponentialRampToValueAtTime(60, t + 0.08);
+
+  const gain = actx.createGain();
+  gain.gain.setValueAtTime(0.32, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+  const bufferSize = actx.sampleRate * 0.05;
+  const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+  const clickSrc = actx.createBufferSource();
+  clickSrc.buffer = buffer;
+  const clickGain = actx.createGain();
+  clickGain.gain.value = 0.25;
+
+  osc.connect(gain);
+  gain.connect(masterGain);
+  clickSrc.connect(clickGain);
+  clickGain.connect(masterGain);
+
+  osc.start(t); osc.stop(t + 0.15);
+  clickSrc.start(t);
+}
+
+// Som de "robô/glitch" — bitcrush-ish com FM rápida
+function tocarRobo() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+  const dur = 0.35;
+
+  const osc = actx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(220, t);
+
+  const mod = actx.createOscillator();
+  mod.type = 'square';
+  mod.frequency.value = 55;
+  const modGain = actx.createGain();
+  modGain.gain.value = 180;
+  mod.connect(modGain);
+  modGain.connect(osc.frequency);
+
+  const gain = actx.createGain();
+  gain.gain.setValueAtTime(0.16, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(t); mod.start(t);
+  osc.stop(t + dur); mod.stop(t + dur);
+}
+
+// Estático curto/glitch de tela — usado nos flashes de aviso subliminar
+function tocarEstaticoCurto() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+  const dur = 0.12;
+  const bufferSize = actx.sampleRate * dur;
+  const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+  const src = actx.createBufferSource();
+  src.buffer = buffer;
+  const gain = actx.createGain();
+  gain.gain.setValueAtTime(0.2, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(gain);
+  gain.connect(masterGain);
+  src.start(t);
+}
+
+// "Mini grito" sintetizado — glide agudo distorcido, curto
+function tocarMiniGrito() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+  const dur = 0.6;
+
+  const osc = actx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(320, t);
+  osc.frequency.exponentialRampToValueAtTime(900, t + 0.15);
+  osc.frequency.exponentialRampToValueAtTime(200, t + dur);
+
+  const distortion = actx.createWaveShaper();
+  const curve = new Float32Array(44100);
+  for (let i = 0; i < 44100; i++) {
+    const x = (i / 44100) * 2 - 1;
+    curve[i] = Math.tanh(x * 3.5);
+  }
+  distortion.curve = curve;
+
+  const gain = actx.createGain();
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.exponentialRampToValueAtTime(0.22, t + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+  osc.connect(distortion);
+  distortion.connect(gain);
+  gain.connect(masterGain);
+  osc.start(t); osc.stop(t + dur);
+
+  tocarEstaticoCurto();
+}
+
+// Drone tenso específico do questionário — cresce a cada pergunta respondida
+let questionarioOsc = null;
+let questionarioGain = null;
+function iniciarMusicaQuestionario() {
+  if (!audioAtivo || questionarioOsc) return;
+  const t = actx.currentTime;
+  questionarioOsc = actx.createOscillator();
+  questionarioOsc.type = 'triangle';
+  questionarioOsc.frequency.value = 82;
+
+  const lfo = actx.createOscillator();
+  lfo.frequency.value = 0.3;
+  const lfoGain = actx.createGain();
+  lfoGain.gain.value = 4;
+  lfo.connect(lfoGain);
+  lfoGain.connect(questionarioOsc.frequency);
+
+  questionarioGain = actx.createGain();
+  questionarioGain.gain.setValueAtTime(0.001, t);
+  questionarioGain.gain.linearRampToValueAtTime(0.05, t + 1.5);
+
+  questionarioOsc.connect(questionarioGain);
+  questionarioGain.connect(masterGain);
+  questionarioOsc.start(t);
+  lfo.start(t);
+  questionarioOsc._lfo = lfo;
+}
+function intensificarMusicaQuestionario(progresso) {
+  if (!questionarioGain) return;
+  const t = actx.currentTime;
+  questionarioGain.gain.linearRampToValueAtTime(0.05 + progresso * 0.09, t + 0.8);
+  if (questionarioOsc) {
+    questionarioOsc.frequency.linearRampToValueAtTime(82 + progresso * 40, t + 0.8);
+  }
+}
+function pararMusicaQuestionario() {
+  if (!questionarioOsc) return;
+  const t = actx.currentTime;
+  questionarioGain.gain.linearRampToValueAtTime(0.001, t + 1);
+  questionarioOsc.stop(t + 1.1);
+  questionarioOsc._lfo.stop(t + 1.1);
+  questionarioOsc = null;
+  questionarioGain = null;
+}
+function tocarTick() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+  const osc = actx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.value = 900;
+  const gain = actx.createGain();
+  gain.gain.setValueAtTime(0.15, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  osc.connect(gain); gain.connect(masterGain);
+  osc.start(t); osc.stop(t + 0.08);
+}
+
+// Som de sucesso ao fim de rodada
+function tocarSucesso() {
+  if (!audioAtivo) return;
+  const t = actx.currentTime;
+  [440, 660, 880].forEach((freq, i) => {
+    const osc = actx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const gain = actx.createGain();
+    gain.gain.setValueAtTime(0.001, t + i * 0.09);
+    gain.gain.linearRampToValueAtTime(0.18, t + i * 0.09 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.3);
+    osc.connect(gain); gain.connect(masterGain);
+    osc.start(t + i * 0.09); osc.stop(t + i * 0.09 + 0.3);
+  });
+}
+
+/* ========================================================================
+   NAVEGAÇÃO ENTRE TELAS
+   ======================================================================== */
+const mapaFundo = { preto: '', vermelho: 'red-solid', azul: 'blue', pretoChapado: 'black-flat' };
+const fundoEl = document.getElementById('fundo');
+
+function mostrarTela(id, fundo) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+  fundoEl.className = 'bg-grid ' + (mapaFundo[fundo] || '');
+  tocarTac();
+}
+
+/* ========================================================================
+   GLITCH DE AVISO SUBLIMINAR (frase rápida por cima da tela)
+   ======================================================================== */
+const frasesAvisoSubliminar = [
+  'ESTE LOCAL NÃO É SEGURO PARA ACESSAR',
+  'VOCÊ TEM MOTIVOS RUINS PARA ACESSAR',
+  'ESTE TEXTO FOI ALTERADO',
+  'MORRA',
+  'AQUELE QUE NUNCA MENTIU'
+];
+
+function dispararAvisoSubliminar(frase) {
+  const el = document.getElementById('glitch-aviso');
+  const txt = document.getElementById('glitch-aviso-texto');
+  txt.textContent = frase || frasesAvisoSubliminar[Math.floor(Math.random() * frasesAvisoSubliminar.length)];
+  tocarEstaticoCurto();
+  el.classList.add('mostrar');
+  setTimeout(() => el.classList.remove('mostrar'), 260 + Math.random() * 180);
+}
+
+/* ========================================================================
+   GLITCH RGB "GRITO" — overlay caótico, pode ser automático ou manual
+   ======================================================================== */
+let glitchRgbAtivoTimeout = null;
+function dispararGlitchRGB(duracaoMs) {
+  const el = document.getElementById('glitch-rgb');
+  el.classList.add('ativo');
+  tocarMiniGrito();
+  clearTimeout(glitchRgbAtivoTimeout);
+  glitchRgbAtivoTimeout = setTimeout(() => el.classList.remove('ativo'), duracaoMs || 350);
+}
+
+// Tela vermelha "teste corrompido" — jump scare de aviso, dispara uma única vez durante toda a experiência
+let telaCorrompidaJaMostrada = false;
+function dispararTelaCorrompida() {
+  if (telaCorrompidaJaMostrada) return;
+  telaCorrompidaJaMostrada = true;
+  const el = document.getElementById('tela-corrompida');
+  el.classList.add('mostrar');
+  tocarMiniGrito();
+  setTimeout(() => tocarEstaticoCurto(), 200);
+  setTimeout(() => {
+    el.classList.remove('mostrar');
+  }, 2200 + Math.random() * 800);
+}
+
+// Dispara aleatoriamente durante toda a experiência (baixa frequência, imprevisível)
+function agendarGlitchAleatorio() {
+  const espera = 14000 + Math.random() * 22000; // entre 14s e 36s
+  setTimeout(() => {
+    if (Math.random() < 0.6) dispararGlitchRGB(200 + Math.random() * 300);
+    agendarGlitchAleatorio();
+  }, espera);
+}
+
+// Agenda a tela corrompida pra aparecer uma vez em algum momento entre 25s e 90s do início
+function agendarTelaCorrompida() {
+  const espera = 25000 + Math.random() * 65000;
+  setTimeout(() => dispararTelaCorrompida(), espera);
+}
+
+/* ========================================================================
+   FASE: INTRO
+   ======================================================================== */
+document.getElementById('stage').addEventListener('click', () => { iniciarAudio(); }, { once: true });
+document.getElementById('stage').addEventListener('touchstart', () => { iniciarAudio(); }, { once: true });
+
+document.getElementById('btn-iniciar-intro').addEventListener('click', (e) => {
+  e.stopPropagation();
+  mostrarTela('tela-calibracao', 'preto');
+});
+
+/* ========================================================================
+   FASE: CALIBRAÇÃO (ponto + 30s psicodélico)
+   ======================================================================== */
+const palavrasFlashCalibracao = ['MORRA', 'AQUELE QUE NUNCA MENTIU', 'ONTEM', 'ELE VÊ VOCÊ', 'PENSE NISSO'];
+
+document.getElementById('btn-iniciar-calibracao').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('btn-iniciar-calibracao').style.display = 'none';
+  rodarSequenciaPsicodelica();
+});
+
+function rodarSequenciaPsicodelica() {
+  const canvas = document.getElementById('flash-psico');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.classList.add('ativo');
+  setIntensidadeFundo(1);
+
+  const duracaoTotal = 30000;
+  const inicio = performance.now();
+  let ultimoFlashTexto = 0;
+  let ultimoTac = 0;
+
+  function frame(agora) {
+    const decorrido = agora - inicio;
+    if (decorrido > duracaoTotal) {
+      canvas.classList.remove('ativo');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      setIntensidadeFundo(0);
+      mostrarTela('tela-digitalizacao', 'preto');
+      setTimeout(() => rodarReconhecimentoRelampago(), 2200);
+      return;
+    }
+
+    // Flash de cor psicodélico, intensidade cresce MUITO com o tempo até ficar quase contínuo
+    const progresso = decorrido / duracaoTotal;
+    const chanceFlash = 0.12 + Math.pow(progresso, 2) * 0.85; // cresce exponencial, quase 1.0 no fim
+    const intensoAgora = Math.random() < chanceFlash;
+    if (intensoAgora) {
+      const cores = ['#ff0000', '#ffffff', '#ff0000', '#000000', '#ff2b2b', '#ffffff'];
+      ctx.fillStyle = cores[Math.floor(Math.random() * cores.length)];
+      ctx.globalAlpha = 0.6 + progresso * 0.4 + Math.random() * 0.3;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // nos últimos 20%, adiciona tremor de posição pra ficar ainda mais violento
+      if (progresso > 0.8) {
+        ctx.fillStyle = cores[Math.floor(Math.random() * cores.length)];
+        ctx.globalAlpha = 0.5;
+        const dx = (Math.random() - 0.5) * 40;
+        const dy = (Math.random() - 0.5) * 40;
+        ctx.fillRect(dx, dy, canvas.width, canvas.height);
+      }
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Palavra súbita eventual
+    if (decorrido - ultimoFlashTexto > (2200 - progresso * 1200) && Math.random() < 0.4) {
+      ultimoFlashTexto = decorrido;
+      mostrarTextoFlash(palavrasFlashCalibracao[Math.floor(Math.random() * palavrasFlashCalibracao.length)]);
+    }
+
+    // TAC ocasional pra reforçar tensão — mais frequente perto do final
+    const intervaloTac = 3500 - progresso * 2600;
+    if (decorrido - ultimoTac > intervaloTac && Math.random() < (0.5 + progresso * 0.4)) {
+      ultimoTac = decorrido;
+      tocarTac();
+    }
+
+    // Mini gritos múltiplos no final (não só um)
+    if (decorrido > duracaoTotal - 5000 && decorrido - ultimoTac > 700 && Math.random() < 0.06) {
+      dispararGlitchRGB(250 + Math.random() * 200);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function mostrarTextoFlash(texto) {
+  const el = document.getElementById('texto-flash');
+  const conteudo = document.getElementById('texto-flash-conteudo');
+  conteudo.textContent = texto;
+  el.classList.add('mostrar');
+  tocarEstaticoCurto();
+  setTimeout(() => el.classList.remove('mostrar'), 180 + Math.random() * 140);
+}
+
+/* ========================================================================
+   RECONHECIMENTO RELÂMPAGO — máscaras piscando rápido antes da fase de palavras
+   ======================================================================== */
+const expressoesRelampago = [
+  { label: 'FELIZ', boca: 'M55 192 Q100 226 145 192', sobE: 'M42 108 Q66 92 88 102', sobD: 'M112 102 Q134 92 158 108' },
+  { label: 'NEUTRO', boca: 'M70 200 Q100 205 130 200', sobE: 'M42 105 Q66 100 88 105', sobD: 'M112 105 Q134 100 158 105' },
+  { label: 'BRAVO', boca: 'M60 205 Q100 190 140 205', sobE: 'M42 100 Q66 112 88 100', sobD: 'M112 100 Q134 112 158 100' },
+  { label: 'TRISTE', boca: 'M60 200 Q100 180 140 200', sobE: 'M42 100 Q66 96 88 108', sobD: 'M112 108 Q134 96 158 100' }
+];
+
+function rodarReconhecimentoRelampago() {
+  mostrarTela('tela-reconhecimento', 'preto');
+  const labelEl = document.getElementById('mascara-relampago-label');
+  const bocaEl = document.getElementById('mascara-r-boca');
+  const sobEEl = document.getElementById('mascara-r-sobrancelha-e');
+  const sobDEl = document.getElementById('mascara-r-sobrancelha-d');
+  const wrapEl = document.getElementById('mascara-relampago-wrap');
+
+  let indice = 0;
+  const totalPiscadas = 5;
+  const intervalo = 550;
+
+  function proximaExpressao() {
+    if (indice >= totalPiscadas) {
+      setTimeout(() => mostrarTela('tela-intro-palavras', 'preto'), 300);
+      return;
+    }
+    const exp = expressoesRelampago[Math.floor(Math.random() * expressoesRelampago.length)];
+    labelEl.textContent = exp.label;
+    bocaEl.setAttribute('d', exp.boca);
+    sobEEl.setAttribute('d', exp.sobE);
+    sobDEl.setAttribute('d', exp.sobD);
+    wrapEl.style.animation = 'none';
+    void wrapEl.offsetWidth;
+    wrapEl.style.animation = 'aparecer-palavra 0.15s ease-out';
+    tocarTac();
+    indice++;
+    setTimeout(proximaExpressao, intervalo);
+  }
+  proximaExpressao();
+}
+
+/* ========================================================================
+   FASE: JOGO DE PALAVRAS (intruso no grupo) — rodadas progressivas
+   ======================================================================== */
+const rodadasPalavras = [
+  {
+    rotulo: 'GRUPO 1',
+    introTexto: 'A primeira é fácil. Encontre a palavra que não pertence ao grupo.',
+    palavras: ['MAÇÃ', 'BANANA', 'LARANJA', 'CADEIRA', 'UVA'],
+    tempoSegundos: 14,
+    glitchNoFim: false
+  },
+  {
+    rotulo: 'GRUPO 2',
+    introTexto: 'Continue. Encontre o item fora do grupo.',
+    palavras: ['CORDA', 'FITA ADESIVA', 'PORÃO', 'FACA', 'BATERIA', 'CREME DE CABELO'],
+    tempoSegundos: 11,
+    glitchNoFim: true
+  },
+  {
+    rotulo: 'GRUPO 3',
+    introTexto: 'Segunda fase. Não se preocupe se errar.',
+    palavras: ['METAMORFOSE', 'PURIFICAÇÃO', 'TRANSCENDÊNCIA', 'MENTIRA', 'CADERNO'],
+    tempoSegundos: 8,
+    glitchNoFim: true
+  },
+  {
+    rotulo: 'GRUPO 4',
+    introTexto: 'Terceira fase. Mais rápido agora.',
+    palavras: ['SOMBRA', 'ESPELHO', 'SILÊNCIO', 'CONTROLE', 'TELEFONE', 'ABISMO'],
+    tempoSegundos: 6,
+    glitchNoFim: true
+  }
+];
+
+let indiceRodadaAtual = 0;
+let timerRodadaId = null;
+let palavraApresentacaoId = null;
+
+document.getElementById('btn-iniciar-rodada').addEventListener('click', (e) => {
+  e.stopPropagation();
+  iniciarRodadaPalavras(indiceRodadaAtual);
+});
+
+function prepararIntroRodada(indice) {
+  const r = rodadasPalavras[indice];
+  document.getElementById('rotulo-fase-palavras').textContent = r.rotulo;
+  document.getElementById('texto-intro-rodada').textContent = r.introTexto;
+  document.getElementById('btn-iniciar-rodada').style.display = '';
+}
+function prepararIntroRodadaEMostrar(indice) {
+  prepararIntroRodada(indice);
+  mostrarTela('tela-intro-palavras', 'preto');
+}
+prepararIntroRodada(0); // só preenche o texto, não troca de tela ainda
+
+function iniciarRodadaPalavras(indice) {
+  const r = rodadasPalavras[indice];
+  mostrarTela('tela-jogo-palavras', 'preto');
+  document.getElementById('rotulo-rodada-jogo').textContent = r.rotulo;
+
+  const listaVistasEl = document.getElementById('lista-vistas');
+  listaVistasEl.innerHTML = '';
+  r.palavras.forEach(p => {
+    const span = document.createElement('span');
+    span.textContent = p;
+    listaVistasEl.appendChild(span);
+  });
+
+  const palavraEl = document.getElementById('palavra-atual');
+  let idxPalavra = 0;
+
+  function mostrarProximaPalavra() {
+    if (idxPalavra >= r.palavras.length) return;
+    palavraEl.textContent = '';
+    palavraEl.style.animation = 'none';
+    void palavraEl.offsetWidth;
+    palavraEl.style.animation = '';
+    palavraEl.textContent = r.palavras[idxPalavra];
+    tocarTac();
+    // marca na lista
+    const spans = listaVistasEl.querySelectorAll('span');
+    spans.forEach(s => s.classList.remove('marcada'));
+    if (spans[idxPalavra]) spans[idxPalavra].classList.add('marcada');
+
+    // chance de disparar aviso subliminar nas palavras "suspeitas" (grupos 2+)
+    if (indice >= 1 && Math.random() < 0.35) {
+      setTimeout(() => dispararAvisoSubliminar(), 400 + Math.random() * 400);
+    }
+
+    idxPalavra++;
+  }
+
+  mostrarProximaPalavra();
+  const intervaloPalavra = Math.max(1400, (r.tempoSegundos * 1000) / r.palavras.length - 200);
+  palavraApresentacaoId = setInterval(() => {
+    mostrarProximaPalavra();
+    if (idxPalavra >= r.palavras.length) {
+      clearInterval(palavraApresentacaoId);
+    }
+  }, intervaloPalavra);
+
+  // Timer visual da rodada inteira
+  const tempoTotalMs = r.tempoSegundos * 1000;
+  const inicio = performance.now();
+  const preenchEl = document.getElementById('timer-preench');
+
+  function tickTimer(agora) {
+    const decorrido = agora - inicio;
+    const restante = Math.max(0, 1 - decorrido / tempoTotalMs);
+    preenchEl.style.width = (restante * 100) + '%';
+    if (decorrido % 1000 < 50) tocarTick();
+
+    if (decorrido >= tempoTotalMs) {
+      clearInterval(palavraApresentacaoId);
+      finalizarRodada(indice);
+      return;
+    }
+    timerRodadaId = requestAnimationFrame(tickTimer);
+  }
+  timerRodadaId = requestAnimationFrame(tickTimer);
+}
+
+function finalizarRodada(indice) {
+  const r = rodadasPalavras[indice];
+  tocarSucesso();
+  document.getElementById('texto-fim-rodada').textContent =
+    (indice < rodadasPalavras.length - 1) ? 'Você concluiu esta etapa.' : 'Todas as etapas concluídas.';
+  mostrarTela('tela-fim-rodada', 'preto');
+
+  if (r.glitchNoFim) {
+    setTimeout(() => dispararGlitchRGB(300), 500);
+  }
+}
+
+document.getElementById('btn-proxima-rodada').addEventListener('click', (e) => {
+  e.stopPropagation();
+  indiceRodadaAtual++;
+  if (indiceRodadaAtual < rodadasPalavras.length) {
+    prepararIntroRodadaEMostrar(indiceRodadaAtual);
+  } else {
+    mostrarTela('tela-bug', 'preto');
+    dispararGlitchRGB(900);
+    setTimeout(() => mostrarTela('tela-intro-questionario', 'preto'), 1500);
+  }
+});
+
+/* ========================================================================
+   FASE: QUESTIONÁRIO VERDADEIRO/FALSO
+   ======================================================================== */
+const perguntas = [
+  {
+    texto: 'Este teste está alterando sua mente?',
+    respostaCerta: 'VERDADEIRO',
+    explicacao: 'Este teste está recalibrando sua mente e reconectando seus impulsos frontais.'
+  },
+  {
+    texto: 'Existe alguém que nunca mentiu?',
+    respostaCerta: 'VERDADEIRO',
+    explicacao: 'A maioria das pessoas sabe mentir. Mas existe um homem: aquele que nunca mentiu.'
+  },
+  {
+    texto: 'Você toma as suas próprias decisões?',
+    respostaCerta: 'FALSO',
+    explicacao: 'Todas as decisões são tomadas pelo seu superconsciente. Sua consciência apenas tenta justificá-las.'
+  },
+  {
+    texto: 'Existe uma verdade absoluta? Uma verdade acima de todas as coisas?',
+    respostaCerta: 'VERDADEIRO',
+    explicacao: 'Aquele que nunca mentiu.'
+  }
+];
+let indicePerguntaAtual = 0;
+
+document.getElementById('btn-iniciar-questionario').addEventListener('click', (e) => {
+  e.stopPropagation();
+  indicePerguntaAtual = 0;
+  iniciarMusicaQuestionario();
+  mostrarPergunta(0);
+});
+
+function mostrarPergunta(indice) {
+  const p = perguntas[indice];
+  document.getElementById('rotulo-pergunta').textContent = `PERGUNTA ${indice + 1} / ${perguntas.length}`;
+  document.getElementById('texto-pergunta').textContent = p.texto;
+  document.getElementById('botoes-vf').style.display = 'flex';
+  document.getElementById('resposta-revelada').style.display = 'none';
+  document.getElementById('explicacao-pergunta').style.display = 'none';
+  document.getElementById('btn-proxima-pergunta').style.display = 'none';
+  mostrarTela('tela-pergunta', 'preto');
+}
+
+document.querySelectorAll('#botoes-vf .btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const p = perguntas[indicePerguntaAtual];
+    document.getElementById('botoes-vf').style.display = 'none';
+    document.getElementById('resposta-revelada').textContent = 'RESPOSTA CERTA: ' + p.respostaCerta;
+    document.getElementById('resposta-revelada').style.display = '';
+    document.getElementById('explicacao-pergunta').textContent = p.explicacao;
+    document.getElementById('explicacao-pergunta').style.display = '';
+    document.getElementById('btn-proxima-pergunta').style.display = '';
+    tocarTac();
+    intensificarMusicaQuestionario((indicePerguntaAtual + 1) / perguntas.length);
+
+    // na última pergunta, o glitch pode aparecer reforçando "aquele que nunca mentiu"
+    if (indicePerguntaAtual === perguntas.length - 1) {
+      setTimeout(() => dispararAvisoSubliminar('AQUELE QUE NUNCA MENTIU'), 600);
+    }
+  });
+});
+
+document.getElementById('btn-proxima-pergunta').addEventListener('click', (e) => {
+  e.stopPropagation();
+  indicePerguntaAtual++;
+  if (indicePerguntaAtual < perguntas.length) {
+    mostrarPergunta(indicePerguntaAtual);
+  } else {
+    pararMusicaQuestionario();
+    dispararGlitchRGB(1200);
+    setTimeout(() => {
+      mostrarTela('tela-final', 'preto');
+      agendarClimaxFinal();
+    }, 1400);
+  }
+});
+
+/* ========================================================================
+   CLÍMAX CAÓTICO FINAL — depois de um tempo na tela final, tudo explode
+   junto (palavras + máscaras sobrepostas, flash vermelho/preto), termina
+   em blackout permanente
+   ======================================================================== */
+const todasPalavrasDoJogo = [
+  'MAÇÃ','BANANA','LARANJA','CADEIRA','UVA',
+  'CORDA','FITA ADESIVA','PORÃO','FACA','BATERIA','CREME DE CABELO',
+  'METAMORFOSE','PURIFICAÇÃO','TRANSCENDÊNCIA','MENTIRA','CADERNO',
+  'SOMBRA','ESPELHO','SILÊNCIO','CONTROLE','TELEFONE','ABISMO',
+  'MORRA','ONTEM','AQUELE QUE NUNCA MENTIU'
+];
+
+function agendarClimaxFinal() {
+  setTimeout(() => rodarClimaxFinal(), 5000 + Math.random() * 2000);
+}
+
+function rodarClimaxFinal() {
+  mostrarTela('tela-climax', 'pretoChapado');
+  setIntensidadeFundo(1);
+
+  const camadaPalavras = document.getElementById('climax-camada-palavras');
+  const camadaMascaras = document.getElementById('climax-camada-mascaras');
+  const palavraPulsante = document.getElementById('climax-palavra-pulsante');
+  const telaClimax = document.getElementById('tela-climax');
+
+  // Popula todas as palavras da jornada simultaneamente, espalhadas pela tela toda
+  camadaPalavras.innerHTML = '';
+  const totalPalavras = todasPalavrasDoJogo.length;
+  const colunas = 3;
+  const linhas = Math.ceil(totalPalavras / colunas);
+  todasPalavrasDoJogo.forEach((p, i) => {
+    const span = document.createElement('span');
+    span.textContent = p;
+    const col = i % colunas;
+    const linha = Math.floor(i / colunas);
+    // divide 8%-92% da altura e 4%-88% da largura em células, com jitter aleatório dentro de cada célula
+    const top = 8 + (linha / Math.max(1, linhas - 1)) * 84 + (Math.random() - 0.5) * 8;
+    const left = 4 + (col / Math.max(1, colunas - 1)) * 68 + (Math.random() - 0.5) * 8;
+    span.style.top = Math.max(2, Math.min(96, top)) + '%';
+    span.style.left = Math.max(2, Math.min(80, left)) + '%';
+    span.style.transform = `rotate(${(Math.random() - 0.5) * 12}deg)`;
+    camadaPalavras.appendChild(span);
+  });
+
+  // Popula 3 máscaras sobrepostas em posições diferentes
+  const svgMascara = (rotacao, top, left) => `
+    <svg viewBox="0 0 200 260" style="transform:translate(${left}px,${top}px) rotate(${rotacao}deg);">
+      <ellipse cx="100" cy="130" rx="82" ry="118" fill="#eae6e0"/>
+      <ellipse cx="65" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+      <ellipse cx="135" cy="122" rx="16" ry="9" fill="#0a0a0a"/>
+      <ellipse cx="100" cy="212" rx="30" ry="26" fill="#0a0a0a"/>
+    </svg>`;
+  camadaMascaras.innerHTML =
+    svgMascara(-8, -20, -40) + svgMascara(10, 20, 30) + svgMascara(-4, 10, -10);
+
+  palavraPulsante.classList.add('pulsar-rapido');
+  tocarMiniGrito();
+
+  let fase = 0;
+  const alternarFlash = setInterval(() => {
+    telaClimax.classList.toggle('piscar-vermelho', fase % 2 === 0);
+    telaClimax.classList.toggle('piscar-preto', fase % 2 !== 0);
+    if (fase % 3 === 0) tocarTac();
+    fase++;
+  }, 220);
+
+  // Depois de alguns segundos de caos total, desliga pra preto e não volta mais
+  setTimeout(() => {
+    clearInterval(alternarFlash);
+    telaClimax.classList.remove('piscar-vermelho', 'piscar-preto');
+    tocarEstaticoCurto();
+    setTimeout(() => {
+      mostrarTelaBlackoutFinal();
+    }, 400);
+  }, 4500);
+}
+
+function mostrarTelaBlackoutFinal() {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById('tela-blackout').classList.add('ativa');
+  fundoEl.className = 'bg-grid black-flat';
+  document.querySelector('.noise').style.display = 'none';
+  document.querySelector('.scanlines').style.display = 'none';
+  setIntensidadeFundo(0);
+  if (ruidoFundoGain) {
+    ruidoFundoGain.gain.linearRampToValueAtTime(0, actx.currentTime + 3);
+  }
+}
+
+/* ========================================================================
+   CONTROLE OCULTO DO FACILITADOR — toque longo no canto inferior esquerdo
+   avança pra próxima tela manualmente, útil se algo travar
+   ======================================================================== */
+let pressaoTimer = null;
+const sequenciaTelas = [
+  'tela-intro','tela-calibracao','tela-digitalizacao','tela-reconhecimento','tela-intro-palavras',
+  'tela-jogo-palavras','tela-fim-rodada','tela-bug','tela-intro-questionario',
+  'tela-pergunta','tela-final','tela-climax','tela-blackout'
+];
+document.getElementById('controle-oculto').addEventListener('pointerdown', () => {
+  pressaoTimer = setTimeout(() => {
+    const atualId = document.querySelector('.tela.ativa').id;
+    const idx = sequenciaTelas.indexOf(atualId);
+    const proximoId = sequenciaTelas[Math.min(idx + 1, sequenciaTelas.length - 1)];
+    mostrarTela(proximoId, 'preto');
+  }, 1200);
+});
+document.getElementById('controle-oculto').addEventListener('pointerup', () => clearTimeout(pressaoTimer));
+document.getElementById('controle-oculto').addEventListener('pointerleave', () => clearTimeout(pressaoTimer));
+
+// Atalho de teclado pro facilitador testando no desktop: tecla "G" dispara glitch manual
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'g' || e.key === 'G') dispararGlitchRGB(400);
+});
+
+// Inicia o ciclo de glitches aleatórios assim que a página carrega
+agendarGlitchAleatorio();
+agendarTelaCorrompida();
+</script>
+
+</body>
+</html>
